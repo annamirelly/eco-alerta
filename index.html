@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#1f7a4d"><link rel="apple-touch-icon" href="/icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Eco Alerta">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Eco Alerta - Monitoramento Ambiental</title>
@@ -38,8 +40,8 @@
     <!-- Container Mobile-First centralizado em telas maiores -->
     <div class="w-full max-w-md min-h-screen bg-[#07130d] relative flex flex-col border-x border-[#142c20] shadow-2xl">
         <!-- ==================== TELA DE LOGIN / CADASTRO ==================== -->
-        <div id="tela-login" class="fixed inset-0 z-50 bg-[#07130d] flex items-center justify-center p-4">
-            <div class="w-full max-w-sm bg-[#0f2318] border border-[#1b3b29] rounded-3xl p-6 shadow-2xl space-y-6">
+        <div id="tela-login" class="fixed inset-0 z-50 bg-[#07130d] flex items-start justify-center p-4 overflow-y-auto">
+            <div class="w-full max-w-sm bg-[#0f2318] border border-[#1b3b29] rounded-3xl p-6 shadow-2xl space-y-6 my-auto">
 
                 <!-- Logo e Título -->
                 <div class="flex flex-col items-center text-center">
@@ -72,11 +74,15 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Senha</label>
-                        <input type="password" id="auth-senha" required placeholder="••••••••" class="w-full bg-[#0a1811] border border-[#1e402d] focus:border-[#68d391] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                        <div class="flex items-center justify-between gap-3 mb-1.5">
+                            <label for="auth-senha" class="block text-xs font-semibold text-slate-300">Senha</label>
+                            <button type="button" id="btn-esqueci-senha" onclick="abrirRecuperacaoSenha()" class="text-xs font-semibold text-[#68d391] hover:underline">Esqueci minha senha</button>
+                        </div>
+                        <input type="password" id="auth-senha" required minlength="6" placeholder="••••••••" class="w-full bg-[#0a1811] border border-[#1e402d] focus:border-[#68d391] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
                     </div>
 
                     <p id="auth-erro" class="hidden text-xs text-red-400 font-medium text-center"></p>
+                    <p id="auth-sucesso" class="hidden text-xs text-[#68d391] font-medium text-center"></p>
 
                     <button type="submit" id="btn-auth-submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#78e08f] to-[#68d391] hover:brightness-105 text-[#06140c] font-bold text-sm shadow-lg transition">
                         Entrar no sistema
@@ -89,6 +95,41 @@
                         Entrar como visitante (modo demonstração)
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- ==================== RECUPERAÇÃO DE SENHA ==================== -->
+        <div id="modal-recuperacao" class="fixed inset-0 z-[60] bg-[#040c08]/90 backdrop-blur-sm hidden items-start justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="titulo-recuperacao">
+            <div class="w-full max-w-sm bg-[#0f2318] border border-[#1b3b29] rounded-3xl p-6 shadow-2xl my-auto">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div>
+                        <h2 id="titulo-recuperacao" class="text-lg font-extrabold text-white">Redefinir senha</h2>
+                        <p class="text-xs text-slate-400 mt-1">Informe o e-mail da conta e escolha uma nova senha.</p>
+                    </div>
+                    <button type="button" onclick="fecharRecuperacaoSenha()" aria-label="Fechar recuperação de senha" class="w-9 h-9 shrink-0 rounded-xl bg-[#0a1811] border border-[#1e402d] text-slate-300 hover:text-white flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <form onsubmit="processarRecuperacaoSenha(event)" class="space-y-4">
+                    <div>
+                        <label for="recuperacao-email" class="block text-xs font-semibold text-slate-300 mb-1.5">E-mail cadastrado</label>
+                        <input type="email" id="recuperacao-email" required autocomplete="email" placeholder="seu@email.com" class="w-full bg-[#0a1811] border border-[#1e402d] focus:border-[#68d391] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="recuperacao-senha" class="block text-xs font-semibold text-slate-300 mb-1.5">Nova senha</label>
+                        <input type="password" id="recuperacao-senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" class="w-full bg-[#0a1811] border border-[#1e402d] focus:border-[#68d391] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="recuperacao-confirmacao" class="block text-xs font-semibold text-slate-300 mb-1.5">Repita a nova senha</label>
+                        <input type="password" id="recuperacao-confirmacao" required minlength="6" autocomplete="new-password" placeholder="Digite a senha novamente" class="w-full bg-[#0a1811] border border-[#1e402d] focus:border-[#68d391] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+
+                    <p id="recuperacao-erro" class="hidden text-xs text-red-400 font-medium text-center"></p>
+                    <p id="recuperacao-sucesso" class="hidden text-xs text-[#68d391] font-medium text-center"></p>
+                    <button type="submit" id="btn-recuperacao-submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#78e08f] to-[#68d391] hover:brightness-105 text-[#06140c] font-bold text-sm shadow-lg transition">Salvar nova senha</button>
+                </form>
+                <p class="text-[11px] leading-relaxed text-slate-500 text-center mt-4">Demonstração escolar: a senha é alterada neste aparelho, sem envio de e-mail.</p>
             </div>
         </div>
 
@@ -206,7 +247,6 @@
                     <h2 class="text-2xl font-extrabold text-white tracking-tight">Nova ocorrência</h2>
                     <p class="text-sm text-slate-400 mt-1">Descreva o que você viu. A IA identifica o tipo e a gravidade.</p>
                 </div>
-
                 <!-- Card do Formulário -->
                 <div class="bg-[#0f2318] border border-[#1b3b29] rounded-2xl p-4 space-y-4 shadow-lg">
                     <div>
@@ -338,10 +378,41 @@
 
     </div>
 
+    <!-- ==================== MODAL DE EDIÇÃO DA OCORRÊNCIA ==================== -->
+    <div id="modal-edicao" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-[#0f2318] border border-[#1b3b29] rounded-3xl p-5 shadow-2xl space-y-4">
+            <div>
+                <h3 class="text-lg font-extrabold text-white">Editar ocorrência</h3>
+                <p class="text-xs text-slate-400 mt-1">Corrija o título ou o local e salve.</p>
+            </div>
+            <div>
+                <label for="edit-descricao" class="block text-xs font-semibold text-slate-300 mb-1.5">Título</label>
+                <textarea id="edit-descricao" rows="3" class="w-full bg-[#0a1811] border border-[#254e38] focus:border-[#68d391] rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none transition resize-none"></textarea>
+            </div>
+            <div>
+                <label for="edit-local" class="block text-xs font-semibold text-slate-300 mb-1.5">Local</label>
+                <input type="text" id="edit-local" class="w-full bg-[#0a1811] border border-[#1e402d] focus:border-[#68d391] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+            </div>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="fecharEdicao()" class="flex-1 py-2.5 rounded-xl bg-[#0a1811] border border-[#1e402d] text-slate-300 font-semibold text-sm hover:border-slate-500 transition">Cancelar</button>
+                <button type="button" onclick="salvarEdicao()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#78e08f] to-[#68d391] text-[#06140c] font-bold text-sm shadow-lg transition">Salvar</button>
+            </div>
+        </div>
+    </div>
     <script>
         // ==================== ESTADO E PERSISTÊNCIA ====================
         const STORAGE_KEY_REGS = 'eco_alerta_registros_v1';
         const STORAGE_KEY_NOTIFS = 'eco_alerta_notificacoes_v1';
+
+        function sufixoConta() {
+            try {
+                const sessao = JSON.parse(localStorage.getItem('eco_alerta_sessao') || 'null');
+                if (sessao && sessao.email) return '_' + String(sessao.email).trim().toLowerCase();
+            } catch (e) {}
+            return '_visitante';
+        }
+        function chaveRegs() { return STORAGE_KEY_REGS + sufixoConta(); }
+        function chaveNotifs() { return STORAGE_KEY_NOTIFS + sufixoConta(); }
 
         let filtroAtual = 'Todas';
         let popoverAbertoId = null;
@@ -379,11 +450,11 @@
 
         function carregarRegistros() {
             try {
-                const salvos = localStorage.getItem(STORAGE_KEY_REGS);
+                const salvos = localStorage.getItem(chaveRegs());
                 if (salvos !== null) {
                     return JSON.parse(salvos);
                 }
-                localStorage.setItem(STORAGE_KEY_REGS, JSON.stringify(registrosIniciais));
+                localStorage.setItem(chaveRegs(), JSON.stringify(registrosIniciais));
                 return [...registrosIniciais];
             } catch (e) {
                 return [...registrosIniciais];
@@ -392,7 +463,7 @@
 
         function carregarNotificacoes() {
             try {
-                const salvas = localStorage.getItem(STORAGE_KEY_NOTIFS);
+                const salvas = localStorage.getItem(chaveNotifs());
                 if (salvas !== null) {
                     return JSON.parse(salvas);
                 }
@@ -403,7 +474,7 @@
                     timestamp: r.timestamp,
                     lida: false
                 }));
-                localStorage.setItem(STORAGE_KEY_NOTIFS, JSON.stringify(iniciais));
+                localStorage.setItem(chaveNotifs(), JSON.stringify(iniciais));
                 return iniciais;
             } catch (e) {
                 return [];
@@ -413,10 +484,18 @@
         let registros = carregarRegistros();
         let notificacoes = carregarNotificacoes();
 
+        function recarregarDadosDaConta() {
+            registros = carregarRegistros();
+            notificacoes = carregarNotificacoes();
+            ['renderizarPainel','renderizarHistorico','atualizarAnaliseTempoReal','atualizarBadgeNotificacoes','renderizarListaNotificacoes'].forEach(function (f) {
+                try { if (typeof window[f] === 'function') window[f](); } catch (e) {}
+            });
+        }
+
         function salvarDados() {
             try {
-                localStorage.setItem(STORAGE_KEY_REGS, JSON.stringify(registros));
-                localStorage.setItem(STORAGE_KEY_NOTIFS, JSON.stringify(notificacoes));
+                localStorage.setItem(chaveRegs(), JSON.stringify(registros));
+                localStorage.setItem(chaveNotifs(), JSON.stringify(notificacoes));
             } catch (e) {
                 console.warn('Erro ao salvar no localStorage:', e);
             }
@@ -723,8 +802,15 @@
                     <span class="text-[11px] text-slate-400 whitespace-nowrap pt-1">${formatarTempoRelativo(reg.timestamp)}</span>
                 </div>
 
-                <!-- Texto Principal da Ocorrência -->
-                <p class="text-base font-bold text-white mt-3.5 mb-3 leading-snug break-words">${reg.descricao}</p>
+                <!-- Texto Principal da Ocorrência (toque no lápis para editar) -->
+                <div class="flex items-start justify-between gap-2 mt-3.5 mb-3">
+                    <p class="text-base font-bold text-white leading-snug break-words flex-1">${reg.descricao}</p>
+                    <button type="button" onclick="abrirEdicao('${reg.id}')" title="Editar título e local" class="text-slate-400 hover:text-[#68d391] p-1 rounded-lg transition shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                    </button>
+                </div>
 
                 <!-- Rodapé: Local + IA % e Lixeira (no Histórico) -->
                 <div class="flex items-center justify-between text-xs text-slate-400">
@@ -774,6 +860,41 @@
             popoverAbertoId = null;
             renderizarPainel();
             renderizarHistorico();
+        }
+
+        // ==================== EDIÇÃO DE TÍTULO E LOCAL ====================
+        let edicaoId = null;
+
+        function abrirEdicao(id) {
+            const reg = registros.find(r => r.id === id);
+            if (!reg) return;
+            edicaoId = id;
+            document.getElementById('edit-descricao').value = reg.descricao;
+            document.getElementById('edit-local').value = reg.local;
+            document.getElementById('modal-edicao').classList.remove('hidden');
+        }
+
+        function fecharEdicao() {
+            edicaoId = null;
+            document.getElementById('modal-edicao').classList.add('hidden');
+        }
+
+        function salvarEdicao() {
+            const reg = registros.find(r => r.id === edicaoId);
+            if (!reg) return fecharEdicao();
+            const novaDescricao = document.getElementById('edit-descricao').value.trim();
+            const novoLocal = document.getElementById('edit-local').value.trim();
+            if (!novaDescricao) {
+                mostrarToast('Campo obrigatório', 'O título não pode ficar vazio.');
+                return;
+            }
+            reg.descricao = novaDescricao;
+            reg.local = novoLocal || 'Local não informado';
+            salvarDados();
+            fecharEdicao();
+            renderizarPainel();
+            renderizarHistorico();
+            mostrarToast('Ocorrência atualizada', 'O título foi corrigido com sucesso.');
         }
 
         function excluirOcorrencia(id) {
@@ -885,7 +1006,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
     </script>
-    <script>
+    <script id="auth-script">
 let modoAuth = 'entrar';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -902,18 +1023,23 @@ function mudarModoLogin(modo) {
   const btnSubmit = document.getElementById('btn-auth-submit');
   const subtitulo = document.getElementById('login-subtitulo');
   const erro = document.getElementById('auth-erro');
+  const sucesso = document.getElementById('auth-sucesso');
+  const btnEsqueci = document.getElementById('btn-esqueci-senha');
   if (erro) erro.classList.add('hidden');
+  if (sucesso) sucesso.classList.add('hidden');
 
   if (modo === 'cadastrar') {
     tabCadastrar.className = 'py-2 rounded-lg text-xs font-bold bg-[#68d391] text-[#06140c] transition';
     tabEntrar.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
     campoNome.classList.remove('hidden');
+    if (btnEsqueci) btnEsqueci.classList.add('hidden');
     btnSubmit.textContent = 'Criar conta e entrar';
     subtitulo.textContent = 'Crie sua conta para registrar alertas';
   } else {
     tabEntrar.className = 'py-2 rounded-lg text-xs font-bold bg-[#68d391] text-[#06140c] transition';
     tabCadastrar.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
     campoNome.classList.add('hidden');
+    if (btnEsqueci) btnEsqueci.classList.remove('hidden');
     btnSubmit.textContent = 'Entrar no sistema';
     subtitulo.textContent = 'Entre para monitorar ocorrências ambientais';
   }
@@ -942,6 +1068,73 @@ function processarAutenticacao(event) {
   }
 }
 
+function abrirRecuperacaoSenha() {
+  const modal = document.getElementById('modal-recuperacao');
+  const emailLogin = document.getElementById('auth-email').value.trim();
+  document.getElementById('recuperacao-email').value = emailLogin;
+  document.getElementById('recuperacao-senha').value = '';
+  document.getElementById('recuperacao-confirmacao').value = '';
+  document.getElementById('recuperacao-erro').classList.add('hidden');
+  document.getElementById('recuperacao-sucesso').classList.add('hidden');
+  const btnSubmit = document.getElementById('btn-recuperacao-submit');
+  btnSubmit.disabled = false;
+  btnSubmit.textContent = 'Salvar nova senha';
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.getElementById('recuperacao-email').focus();
+}
+
+function fecharRecuperacaoSenha() {
+  const modal = document.getElementById('modal-recuperacao');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function mostrarErroRecuperacao(mensagem) {
+  const erro = document.getElementById('recuperacao-erro');
+  document.getElementById('recuperacao-sucesso').classList.add('hidden');
+  erro.textContent = mensagem;
+  erro.classList.remove('hidden');
+}
+
+function processarRecuperacaoSenha(event) {
+  event.preventDefault();
+  const email = document.getElementById('recuperacao-email').value.trim().toLowerCase();
+  const novaSenha = document.getElementById('recuperacao-senha').value;
+  const confirmacao = document.getElementById('recuperacao-confirmacao').value;
+  const usuarios = JSON.parse(localStorage.getItem('eco_alerta_usuarios')) || [];
+  const indiceUsuario = usuarios.findIndex(u => u.email.toLowerCase() === email);
+
+  if (indiceUsuario === -1) return mostrarErroRecuperacao('Não encontramos uma conta com este e-mail.');
+  if (novaSenha.length < 6) return mostrarErroRecuperacao('A nova senha precisa ter pelo menos 6 caracteres.');
+  if (novaSenha !== confirmacao) return mostrarErroRecuperacao('As senhas digitadas não são iguais.');
+
+  usuarios[indiceUsuario].senha = novaSenha;
+  localStorage.setItem('eco_alerta_usuarios', JSON.stringify(usuarios));
+  document.getElementById('recuperacao-erro').classList.add('hidden');
+  const sucesso = document.getElementById('recuperacao-sucesso');
+  sucesso.textContent = 'Senha alterada! Agora entre com a nova senha.';
+  sucesso.classList.remove('hidden');
+  const btnSubmit = document.getElementById('btn-recuperacao-submit');
+  btnSubmit.disabled = true;
+  btnSubmit.textContent = 'Senha alterada';
+
+  setTimeout(() => {
+    fecharRecuperacaoSenha();
+    mudarModoLogin('entrar');
+    document.getElementById('auth-email').value = email;
+    document.getElementById('auth-senha').value = '';
+    const sucessoLogin = document.getElementById('auth-sucesso');
+    sucessoLogin.textContent = 'Senha alterada com sucesso. Entre com a nova senha.';
+    sucessoLogin.classList.remove('hidden');
+    document.getElementById('auth-senha').focus();
+  }, 900);
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') fecharRecuperacaoSenha();
+});
+
 function entrarDemonstracao() {
   const demo = { nome: 'Visitante', email: 'demo@ecoalerta.com' };
   localStorage.setItem('eco_alerta_sessao', JSON.stringify(demo));
@@ -950,6 +1143,8 @@ function entrarDemonstracao() {
 
 function mostrarErroAuth(mensagem) {
   const erro = document.getElementById('auth-erro');
+  const sucesso = document.getElementById('auth-sucesso');
+  if (sucesso) sucesso.classList.add('hidden');
   if (erro) {
     erro.textContent = mensagem;
     erro.classList.remove('hidden');
@@ -959,6 +1154,7 @@ function mostrarErroAuth(mensagem) {
 function liberarAcesso(usuario) {
   const tela = document.getElementById('tela-login');
   if (tela) tela.style.display = 'none';
+  if (typeof recarregarDadosDaConta === 'function') recarregarDadosDaConta();
   const subtituloHeader = document.querySelector('header p');
   if (subtituloHeader && usuario.nome) {
     subtituloHeader.textContent = `OLÁ, ${usuario.nome.toUpperCase()}`;
@@ -967,8 +1163,10 @@ function liberarAcesso(usuario) {
 
 function sairDoSistema() {
   localStorage.removeItem('eco_alerta_sessao');
+  if (typeof recarregarDadosDaConta === 'function') recarregarDadosDaConta();
   const tela = document.getElementById('tela-login');
   if (tela) tela.style.display = 'flex';
+  mudarModoLogin('entrar');
   const senha = document.getElementById('auth-senha');
   if (senha) senha.value = '';
 }
@@ -986,144 +1184,6 @@ function adicionarBotaoSairNoTopo() {
   areaSininho.appendChild(btnSair);
 }
     </script>
-<script>
-(function () {
-  const CHAVE_DONOS_REGISTROS = 'eco_alerta_donos_registros_v1';
 
-  function obterDonoSessao() {
-    try {
-      const sessao = JSON.parse(localStorage.getItem('eco_alerta_sessao') || 'null');
-      if (!sessao) return 'visitante';
-      if (typeof sessao === 'string') {
-        const s = sessao.trim().toLowerCase();
-        if (s.includes('@')) return 'email:' + s;
-        if (s.includes('visitante')) return 'visitante';
-        return s ? 'user:' + s : 'visitante';
-      }
-      if (sessao.email && String(sessao.email).trim()) {
-        return 'email:' + String(sessao.email).trim().toLowerCase();
-      }
-      if (sessao.visitante === true || String(sessao.tipo || '').toLowerCase().includes('visitante')) {
-        return 'visitante';
-      }
-      if (sessao.usuario || sessao.nome || sessao.id) {
-        return 'user:' + String(sessao.usuario || sessao.nome || sessao.id).trim().toLowerCase();
-      }
-      return 'visitante';
-    } catch (e) {
-      return 'visitante';
-    }
-  }
-
-  function chaveItem(item) {
-    if (!item || typeof item !== 'object') return '';
-    if (item.id !== undefined && item.id !== null) return 'id:' + String(item.id);
-    const titulo = String(item.titulo || item.descricao || item.local || item.rua || '').trim().toLowerCase();
-    const data = String(item.data || item.dataHora || item.criadoEm || '').trim().toLowerCase();
-    return 'sig:' + titulo + '|' + data;
-  }
-
-  function lerMapaDonos() {
-    try {
-      return JSON.parse(localStorage.getItem(CHAVE_DONOS_REGISTROS) || '{}');
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function salvarMapaDonos(mapa) {
-    try {
-      localStorage.setItem(CHAVE_DONOS_REGISTROS, JSON.stringify(mapa));
-    } catch (e) {}
-  }
-
-  function sincronizarDonosRegistros() {
-    if (!Array.isArray(window.registros)) return;
-    const donoAtual = obterDonoSessao();
-    const mapa = lerMapaDonos();
-    let alterou = false;
-
-    window.registros.forEach((item) => {
-      if (!item || typeof item !== 'object') return;
-      const k = chaveItem(item);
-      if (!k) return;
-
-      if (item._donoConta) {
-        if (mapa[k] !== item._donoConta) {
-          mapa[k] = item._donoConta;
-          alterou = true;
-        }
-      } else if (mapa[k]) {
-        item._donoConta = mapa[k];
-      } else {
-        item._donoConta = donoAtual;
-        mapa[k] = donoAtual;
-        alterou = true;
-      }
-    });
-
-    if (alterou) salvarMapaDonos(mapa);
-  }
-
-  function aplicarFiltroNaSessao() {
-    if (!Array.isArray(window.registros)) return;
-    sincronizarDonosRegistros();
-    const donoAtual = obterDonoSessao();
-
-    if (!window.__registrosOriginais) {
-      window.__registrosOriginais = window.registros.slice();
-    }
-
-    // Mescla qualquer novo item adicionado a window.registros na base completa
-    const baseCompleta = window.__registrosOriginais.slice();
-    const chavesBase = new Set(baseCompleta.map(chaveItem).filter(Boolean));
-    window.registros.forEach((item) => {
-      const k = chaveItem(item);
-      if (k && !chavesBase.has(k)) {
-        if (!item._donoConta) item._donoConta = donoAtual;
-        baseCompleta.push(item);
-        chavesBase.add(k);
-      }
-    });
-    window.__registrosOriginais = baseCompleta;
-
-    // Atualiza window.registros apenas com os itens do dono da sessão atual
-    const filtrados = baseCompleta.filter((item) => (item._donoConta || 'visitante') === donoAtual);
-    window.registros.length = 0;
-    filtrados.forEach((item) => window.registros.push(item));
-  }
-
-  function envolverRender(nomeFuncao) {
-    const fn = window[nomeFuncao];
-    if (typeof fn !== 'function' || fn.__isoladoPorConta) return;
-    const wrapped = function (...args) {
-      aplicarFiltroNaSessao();
-      return fn.apply(this, args);
-    };
-    wrapped.__isoladoPorConta = true;
-    window[nomeFuncao] = wrapped;
-  }
-
-  function inicializarIsolamento() {
-    aplicarFiltroNaSessao();
-    envolverRender('renderizarPainel');
-    envolverRender('renderizarHistorico');
-    envolverRender('atualizarBadgeNotificacoes');
-    envolverRender('atualizarAnaliseTempoReal');
-    if (typeof window.renderizarPainel === 'function') window.renderizarPainel();
-    if (typeof window.renderizarHistorico === 'function') window.renderizarHistorico();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(inicializarIsolamento, 150));
-  } else {
-    setTimeout(inicializarIsolamento, 150);
-  }
-
-  document.addEventListener('click', () => {
-    setTimeout(inicializarIsolamento, 200);
-  });
-})();
-</script>
 </body>
 </html>
